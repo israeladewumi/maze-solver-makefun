@@ -1,4 +1,5 @@
 import os
+import sys
 
 # Fastest maze shortest-path solver.
 # Strategy per maze, chosen by size and wall density:
@@ -320,7 +321,14 @@ def solve(maze):
 def main():
     in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    name = [f for f in os.listdir(in_dir) if f.endswith(".in")][0]
+    try:
+        name = [f for f in os.listdir(in_dir) if f.endswith(".in")][0]
+    except (OSError, IndexError):
+        # Local-check convenience only; grading always mounts /input.
+        data = sys.stdin.buffer.read()
+        answers = [str(solve(maze)) for maze in data.rstrip(b"\n").split(b"\n\n")]
+        sys.stdout.write("\n".join(answers) + "\n")
+        return
     with open(os.path.join(in_dir, name), "rb") as fh:
         data = fh.read()
     answers = [str(solve(maze)) for maze in data.rstrip(b"\n").split(b"\n\n")]
